@@ -52,7 +52,7 @@ def logistic_function(weights, X, bias):
 
 def train_logistic_regression(X, Y, learning_rate=0.01, repeats=2000):
 
-    num_samples, num_features = X.shape
+    num_samples, num_features = X.shape #returns (rows,columnes)
 
     # w & b initialized to zero
     weights = np.zeros(num_features)
