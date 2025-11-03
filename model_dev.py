@@ -52,52 +52,90 @@ def train_logistic_regression(X, Y, learning_rate=0.1, repeats=2000):
       
     return weights, bias
 
-print("Starting training to become flithy rich")
-trained_weights, trained_bias = train_logistic_regression(X, Y)
-
-print("Trained Weights:")
-print(trained_weights)
-print("Trained Bias:")
-print(trained_bias)
 
 
-print("Finished training time to capitalize")
-#below is to get accuracy,sensitivity,and specificity of final predictions
-final_predictions = logistic_function(X, trained_weights, trained_bias)
-predicted_classes = (final_predictions >= 0.5).astype(int)
+print("Starting training to become flithy rich\n")
+print("Starting Cross Validation")
 
-
-#Confusion matrix 
-TP = np.sum((predicted_classes == 1) & (Y == 1))
-TN = np.sum((predicted_classes == 0) & (Y == 0))
-
-P = np.sum(Y == 1)
-N = np.sum(Y == 0)
-
-accuracy = (TP + TN) / (P + N)
-sensitivity = TP / P if P > 0 else 0
-specificity = TN / N if N > 0 else 0
-
-print(f"Accuracy:    {accuracy:.4f}")
-print(f"Sensitivity: {sensitivity:.4f}")
-print(f"Specificity: {specificity:.4f}")
-
-#save model here
-
-#Wroking on splitting data
 k = 5  # number of folds
-kf = KFold(n_splits=k, shuffle=True, random_state=None)
+kf = KFold(n_splits=k, shuffle=True, random_state=1) # Set a random_state for reproducible results ??????????????????????????????????????????????
 #https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.KFold.html#sklearn.model_selection.KFold
 # shufflebool, default=False
 # Whether to shuffle the data before splitting into batches. Note that the samples within each split will not be shuffled.
 # random_stateint, RandomState instance or None, default=None
 # When shuffle is True, random_state affects the ordering of the indices, which controls the randomness of each fold. Otherwise, this parameter has no effect. Pass an int for reproducible output across multiple function calls. See Glossary.
 
+###below is from chatgpt explaining the random state 
+# It fixes the random shuffling pattern.
+# So every time you run your code, the shuffle order (and therefore the train/test folds) will be exactly the same.
+
+# Without random_state, every run would reshuffle differently, meaning:
+
+# Different folds
+
+# Slightly different accuracies each run
+
+# You wouldn’t be able to exactly reproduce your results
+###
 accuracies = []
 sensitivities = []
 specificities = []
 
 fold = 1
+
+for train_index, test_index in kf.split(X):
+    # Split into training and test
+    X_train, X_test = X[train_index], X[test_index]
+    Y_train, Y_test = Y[train_index], Y[test_index]
+
+    # Let the training beginning
+    weights, bias = train_logistic_regression(X_train, Y_train)
+
+    # Predict on the test part
+    predictions = logistic_function(X_test, weights, bias)
+    predicted_classes = (predictions >= 0.5).astype(int) #idk if we should change threshold from 0.5? kinda sketch for our benjamins
+
+    #Confusion matrix 
+    TP = np.sum((predicted_classes == 1) & (Y_test == 1))
+    TN = np.sum((predicted_classes == 0) & (Y_test == 0))
+    P = np.sum(Y_test == 1)
+    N = np.sum(Y_test == 0)
+    
+    accuracy = (TP + TN) / (P + N) if (P + N) > 0 else 0
+    sensitivity = TP / P if P > 0 else 0
+    specificity = TN / N if N > 0 else 0
+
+    accuracies.append(accuracy)
+    sensitivities.append(sensitivity)
+    specificities.append(specificity)
+
+    print(f"Fold {fold}: Accuracy={accuracy:.4f}, Sensitivity={sensitivity:.4f}, Specificity={specificity:.4f}")
+    fold += 1
+
+    print("\n--- Cross-Validation Results ---")
+    print(f"Average Accuracy:    {np.mean(accuracies):.4f}")
+    print(f"Average Sensitivity: {np.mean(sensitivities):.4f}")
+    print(f"Average Specificity: {np.mean(specificities):.4f}")
+
+#****IMPORTANT need to add some sort of wrapper or manually fidget to feed in learning rate and repetitions to train the model well
+final_weights, final_bias = train_logistic_regression(X, Y, learning_rate =0.5, repeats = 2000) #not sure what metric we wanna optimize
+
+print("FINAL MODEL TRAINED")
+print("FINAL Weights:")
+print(final_weights)
+print("Final Bias:")
+print(final_bias)
+
+#save model here
+
+print("Finished training time to capitalize")
+#below is to get accuracy,sensitivity,and specificity of final predictions
+final_predictions = logistic_function(X, final_weights, final_bias)
+predicted_classes = (final_predictions >= 0.5).astype(int)
+
+print(f"Accuracy:    {accuracy:.4f}")
+print(f"Sensitivity: {sensitivity:.4f}")
+print(f"Specificity: {specificity:.4f}")
 
 
 
