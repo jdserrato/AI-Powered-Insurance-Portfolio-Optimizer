@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 import math
-
+from sklearn.model_selection import KFold
 
 
 # load historical customer data
@@ -23,7 +23,7 @@ def logistic_function(X, weights, bias):
     prediction = 1 / (1 + np.exp(-weighted_sum))     #slide 30 supervised learning
     return prediction #number between 0 and 1 which is the probability a customer will make a claim
 
-def train_logistic_regression(X, Y, learning_rate=0.01, repeats=2000):
+def train_logistic_regression(X, Y, learning_rate=0.1, repeats=2000):
 
     num_samples, num_features = X.shape #returns (rows,columnes)
 
@@ -40,6 +40,15 @@ def train_logistic_regression(X, Y, learning_rate=0.01, repeats=2000):
         # update weights and bias 
         weights -= learning_rate * weight_changes #gradient descent also numpy is overpowered what the hell
         bias -= learning_rate * bias_change
+
+
+#*** maybe use this to improve model accuracy during fidgeting by removing features?
+        # #checking accuracy every once in a while
+        # if step % 100 == 0:
+        #     predicted_classes = (predictions >= 0.5).astype(int)
+        #     accuracy = np.mean(predicted_classes == Y)  #(TP + TN)/(P+N)
+        #     print(f"Step {step}: Accuracy = {accuracy:.4f}")
+
       
     return weights, bias
 
@@ -53,7 +62,42 @@ print(trained_bias)
 
 
 print("Finished training time to capitalize")
+#below is to get accuracy,sensitivity,and specificity of final predictions
+final_predictions = logistic_function(X, trained_weights, trained_bias)
+predicted_classes = (final_predictions >= 0.5).astype(int)
+
+
+#Confusion matrix 
+TP = np.sum((predicted_classes == 1) & (Y == 1))
+TN = np.sum((predicted_classes == 0) & (Y == 0))
+
+P = np.sum(Y == 1)
+N = np.sum(Y == 0)
+
+accuracy = (TP + TN) / (P + N)
+sensitivity = TP / P if P > 0 else 0
+specificity = TN / N if N > 0 else 0
+
+print(f"Accuracy:    {accuracy:.4f}")
+print(f"Sensitivity: {sensitivity:.4f}")
+print(f"Specificity: {specificity:.4f}")
+
 #save model here
+
+#Wroking on splitting data
+k = 5  # number of folds
+kf = KFold(n_splits=k, shuffle=True, random_state=None)
+#https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.KFold.html#sklearn.model_selection.KFold
+# shufflebool, default=False
+# Whether to shuffle the data before splitting into batches. Note that the samples within each split will not be shuffled.
+# random_stateint, RandomState instance or None, default=None
+# When shuffle is True, random_state affects the ordering of the indices, which controls the randomness of each fold. Otherwise, this parameter has no effect. Pass an int for reproducible output across multiple function calls. See Glossary.
+
+accuracies = []
+sensitivities = []
+specificities = []
+
+fold = 1
 
 
 

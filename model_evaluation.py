@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
-
-
+from model_dev import logistic_function
+from utility import client_perceived_utility, inverse_utility, utilities
 
 def set_premium(customer_data: pd.DataFrame) -> pd.DataFrame:
     """
@@ -13,3 +13,28 @@ def set_premium(customer_data: pd.DataFrame) -> pd.DataFrame:
             desired_customer:  a boolean column indicating which customers you want to take on
             premium:    the amount of the premium to charge each customer
     """
+
+
+    weights, bias = None
+    p_claim = logistic_function(customer_data, weights, bias)
+
+    claim_amounts = customer_data['coverage_amount']
+
+    # Utilities of the client opting out of getting insurance
+    utilities_no_insurance = p_claim * client_perceived_utility(-claim_amounts) +\
+                            (1 - p_claim) * client_perceived_utility(0)
+    
+    # The maximum premium charge that makes choosing to have insurance more favourable for each client
+    # (Maximize profits)
+    premium = -inverse_utility(utilities_no_insurance)
+
+    # Flooring the charge ensures the client's choice to ensure it is favourable instead of equal utility
+    premium = np.floor(premium)
+    
+    # Utilities for the company when comparing clients to choose from
+    actual_utilities = utilities(customer_data, p_claim, premium)
+
+    # Masks any clients that have a higher chance of costing the company
+    viable_clients_idx = actual_utilities > 0
+
+    # Needed to be done - search based on clients' utilities while staying below 100M threshold
