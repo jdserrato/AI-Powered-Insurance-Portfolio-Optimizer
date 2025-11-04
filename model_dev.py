@@ -156,6 +156,8 @@ def train_final_model_and_evaluate(X,Y, kept_feature_names ):
     print(f"Final Sensitivity: {final_sensitivity:.4f}")
     print(f"Final Specificity: {final_specificity:.4f}")
 
+    return final_weights, final_bias
+
 
 def save_model(final_weights, final_bias, kept_feature_names):
     """
