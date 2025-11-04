@@ -23,7 +23,7 @@ def logistic_function(X, weights, bias):
     prediction = 1 / (1 + np.exp(-weighted_sum))     #slide 30 supervised learning
     return prediction #number between 0 and 1 which is the probability a customer will make a claim
 
-def train_logistic_regression(X, Y, learning_rate=0.1, repeats=2000):
+def train_logistic_regression(X, Y, learning_rate=1.3, repeats=2800):
 
     num_samples, num_features = X.shape #returns (rows,columnes)
 
@@ -40,21 +40,9 @@ def train_logistic_regression(X, Y, learning_rate=0.1, repeats=2000):
         # update weights and bias 
         weights -= learning_rate * weight_changes #gradient descent also numpy is overpowered what the hell
         bias -= learning_rate * bias_change
-
-
-#*** maybe use this to improve model accuracy during fidgeting by removing features?
-        # #checking accuracy every once in a while
-        # if step % 100 == 0:
-        #     predicted_classes = (predictions >= 0.5).astype(int)
-        #     accuracy = np.mean(predicted_classes == Y)  #(TP + TN)/(P+N)
-        #     print(f"Step {step}: Accuracy = {accuracy:.4f}")
-
       
     return weights, bias
 
-
-
-print("Starting training to become flithy rich\n")
 print("Starting Cross Validation")
 
 k = 5  # number of folds
@@ -118,7 +106,7 @@ for train_index, test_index in kf.split(X):
     print(f"Average Specificity: {np.mean(specificities):.4f}")
 
 #****IMPORTANT need to add some sort of wrapper or manually fidget to feed in learning rate and repetitions to train the model well
-final_weights, final_bias = train_logistic_regression(X, Y, learning_rate =0.5, repeats = 2000) #not sure what metric we wanna optimize
+final_weights, final_bias = train_logistic_regression(X, Y, learning_rate =1.3, repeats = 2800) #not sure what metric we wanna optimize
 
 print("FINAL MODEL TRAINED")
 print("FINAL Weights:")
@@ -128,15 +116,23 @@ print(final_bias)
 
 #save model here
 
-print("Finished training time to capitalize")
 #below is to get accuracy,sensitivity,and specificity of final predictions
 final_predictions = logistic_function(X, final_weights, final_bias)
 predicted_classes = (final_predictions >= 0.5).astype(int)
 
-print(f"Accuracy:    {accuracy:.4f}")
-print(f"Sensitivity: {sensitivity:.4f}")
-print(f"Specificity: {specificity:.4f}")
+print("Final Metrics Are:\n")
+TP = np.sum((predicted_classes == 1) & (Y == 1))
+TN = np.sum((predicted_classes == 0) & (Y == 0))
+P = np.sum(Y == 1)
+N = np.sum(Y == 0)
 
+final_accuracy = (TP + TN) / (P + N) if (P + N) > 0 else 0
+final_sensitivity = TP / P if P > 0 else 0
+final_specificity = TN / N if N > 0 else 0
+
+print(f"Final Accuracy:    {final_accuracy:.4f}")
+print(f"Final Sensitivity: {final_sensitivity:.4f}")
+print(f"Final Specificity: {final_specificity:.4f}")
 
 
 #//////////info about metrics below
