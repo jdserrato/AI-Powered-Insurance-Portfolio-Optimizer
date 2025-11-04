@@ -1,7 +1,9 @@
 import pandas as pd
 import numpy as np
-from model_dev import logistic_function
+from log_reg_model import logistic_function
 from utility import client_perceived_utility, inverse_utility, utilities
+import pickle
+
 
 def set_premium(customer_data: pd.DataFrame) -> pd.DataFrame:
     """
@@ -14,9 +16,15 @@ def set_premium(customer_data: pd.DataFrame) -> pd.DataFrame:
             premium:    the amount of the premium to charge each customer
     """
 
+    with open('jokes_labs_insurance_ltd.pkl', 'rb') as f:
+        model_data = pickle.load(f)
+    
+    weights = model_data['weights']
+    bias = model_data['bias']
+    kept_features = model_data['features'] # The list of 12 feature names we didnt drop
 
-    weights, bias = None
-    p_claim = logistic_function(customer_data, weights, bias)
+    X_processed = customer_data[kept_features].values
+    p_claim = logistic_function(X_processed, weights, bias)
 
     claim_amounts = customer_data['coverage_amount']
 
