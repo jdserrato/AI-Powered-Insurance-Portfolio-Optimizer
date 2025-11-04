@@ -60,7 +60,7 @@ def cross_validation(X,Y):
     """
     print("\n\tStarting Cross Validation")
     k = 5  # number of folds
-    kf = KFold(n_splits=k, shuffle=True, random_state=1) # Set a random_state for reproducible results ??????????????????????????????????????????????
+    kf = KFold(n_splits=k, shuffle=True, random_state=1)
     #https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.KFold.html#sklearn.model_selection.KFold
     # shufflebool, default=False
     # Whether to shuffle the data before splitting into batches. Note that the samples within each split will not be shuffled.
@@ -176,7 +176,7 @@ def save_model(final_weights, final_bias, kept_feature_names):
     }
     #save
     with open('logistic_model.pkl', 'wb') as f:
-        pickle.dump(model_data, f) #f means to file that is open
+        pickle.dump(model_data, f) 
     print("Model saved to 'jokes_labs_insurance_ltd.pkl'")
 
 
