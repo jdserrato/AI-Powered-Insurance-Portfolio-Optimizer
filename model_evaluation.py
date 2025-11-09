@@ -46,3 +46,89 @@ def set_premium(customer_data: pd.DataFrame) -> pd.DataFrame:
     viable_clients_idx = actual_utilities > 0
 
     # Needed to be done - search based on clients' utilities while staying below 100M threshold
+    results = pd.DataFrame(index=customer_data.index)
+    results['p_claim'] = p_claim
+    results['premium'] = premium
+    results['desired_customer'] = False # Default to False
+    results['expected_profit'] = actual_utilities
+    results['coverage_amount'] = customer_data['coverage_amount']
+
+    CAPITAL_LIMIT = 100000000
+
+    #checking if this customer is profitable and is it possible to cover customer's coverage amount.
+    viable_clients_mask = (results['expected_profit'] > 0) & (results['coverage_amount'] <= CAPITAL_LIMIT)
+    
+    viable_data = results[viable_clients_mask].copy()
+
+    # No one is profitable or eligible, so we're done.
+    if len(viable_data) == 0:  
+        results['premium'] = np.nan # Charge no one
+        return results[['p_claim', 'desired_customer', 'premium']]
+    
+    # Calculate the "value-to-weight" ratio (profit per dollar of coverage)
+    viable_data['profit_per_coverage'] = viable_data['expected_profit'] / (viable_data['coverage_amount'] + 1e-6) # Add a small epsilon to avoid division by zero if coverage is 0
+    
+    # Sort by this ratio in descending order (best "bang for your buck" first)
+    viable_data_sorted = viable_data.sort_values(by='profit_per_coverage', ascending=False)
+    
+    # --- The Greedy Search Loop ---
+    current_coverage = 0
+    selected_indices = []
+    
+    for idx, customer in viable_data_sorted.iterrows():
+        if (current_coverage + customer['coverage_amount']) <= CAPITAL_LIMIT:
+            # Add this customer
+            selected_indices.append(idx)
+            current_coverage += customer['coverage_amount']
+            
+    # Mark the ones selected by our search as True
+    results.loc[selected_indices, 'desired_customer'] = True
+    
+    # We only charge a premium to customers we actually take on
+    results.loc[results['desired_customer'] == False, 'premium'] = np.nan
+    
+    return results[['p_claim', 'desired_customer', 'premium']]
+
+
+def main():
+    print("--- Starting Test ---")
+
+    try:
+        test_data = pd.read_csv('./data/customer_data.csv', index_col=None)
+    except FileNotFoundError:
+        print("Error: customer_data.csv not found. Make sure it's in the /data/ folder.")
+        exit()
+    
+    print(f"\nLoaded {len(test_data)} customers for testing")
+
+
+    results_df = set_premium(test_data)
+
+    full_results = test_data.join(results_df)
+
+    selected_customers = full_results[full_results['desired_customer'] == True].copy()
+
+    if len(selected_customers) == 0:
+        print("\nNo customers were selected.")
+    else:
+        print(f"\nYour Search selected {len(selected_customers)} customers.")
+
+        
+        # Check 1: $100M Capital Limit
+        total_coverage = selected_customers['coverage_amount'].sum()
+        print(f"\nTotal Coverage Amount: ${total_coverage:,.2f}")
+        if total_coverage > 100_000_000:
+            print("\nFAILED: Total coverage is > $100,000,000")
+        else:
+            print("\nPASSED: Total coverage is within the $100,000,000 limit.")
+
+        # Check 2: Total Expected Profit
+        # We can recalculate expected profit from the returned columns
+        selected_customers['expected_cost'] = selected_customers['p_claim'] * selected_customers['coverage_amount']
+        selected_customers['expected_profit'] = selected_customers['premium'] - selected_customers['expected_cost']
+        
+        total_profit = selected_customers['expected_profit'].sum()
+        print(f"\nTotal Expected Profit: ${total_profit:,.2f}")
+
+
+main()
