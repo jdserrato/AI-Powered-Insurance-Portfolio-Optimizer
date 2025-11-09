@@ -53,3 +53,5 @@ other models that could potentially have memorised the noise due to their many p
 
 ### Question 3:
 *In this assignment scenario, which party is acting according to the principle of maximum expected utililty? The customer? Your program? Both?*
+
+Both the customer and our program is acting according to maximum expected utility. When the customer is making the decision to either take the insurance or not, they are acting on choosing the option with the highest expected utility. When the program (our insurance company) is making decisions on setting the premium fees for each customer, the amount is set so that the company has a higher utility of providing insurance to each customer. The higher the claim amount and more probable they are to make a claim, the higher their premium fee is. In order to miximize profit, the premium is set to the highiest price that still gives the customer a better utility of chosing to be insured.
