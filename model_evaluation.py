@@ -16,7 +16,7 @@ def set_premium(customer_data: pd.DataFrame) -> pd.DataFrame:
             premium:    the amount of the premium to charge each customer
     """
 
-    with open('jokes_labs_insurance_ltd.pkl', 'rb') as f:
+    with open('logistic_model.pkl', 'rb') as f:
         model_data = pickle.load(f)
     
     weights = model_data['weights']
