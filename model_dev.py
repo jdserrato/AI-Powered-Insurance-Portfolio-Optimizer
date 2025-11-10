@@ -177,7 +177,7 @@ def save_model(final_weights, final_bias, kept_feature_names):
     #save
     with open('logistic_model.pkl', 'wb') as f:
         pickle.dump(model_data, f) 
-    print("Model saved to 'jokes_labs_insurance_ltd.pkl'")
+    print("Model saved to 'logistic_model.pkl'")
 
 
 def main():
